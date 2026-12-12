@@ -1,18 +1,54 @@
-# This is a sample Python script.
+from dash import Dash, html, dcc, Input, Output
+import plotly.express as px
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+# Step 1: Load dataset
+df = px.data.iris()
 
+# Step 2: Create Dash application
+app = Dash(__name__)
+server = app.server
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+# Step 3: Define layout
+app.layout = html.Div([
+    html.H1("Iris Flower Analysis Dashboard"),
 
+    html.Label("Select Flower Species"),
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+    dcc.Dropdown(
+        id="species_dropdown",
+        options=[
+            {"label": "Setosa", "value": "setosa"},
+            {"label": "Versicolor", "value": "versicolor"},
+            {"label": "Virginica", "value": "virginica"}
+        ],
+        value="setosa",
+        clearable=False
+    ),
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    dcc.Graph(id="iris_graph")
+])
 
+# Step 4: Create callback
+@app.callback(
+    Output("iris_graph", "figure"),
+    Input("species_dropdown", "value")
+)
+def update_graph(selected_species):
+
+    filtered_df = df[
+        df["species"] == selected_species
+    ]
+
+    fig = px.scatter(
+        filtered_df,
+        x="sepal_width",
+        y="sepal_length",
+        title=f"Iris Species: {selected_species.capitalize()}"
+    )
+
+    return fig
+
+# Step 5: Run application
+if __name__ == "__main__":
+    app.run(debug=True)
 
